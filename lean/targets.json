@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-220456-C6EA-FerencziZamboniLongestArnouxRauzyClustering",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every three-letter Arnoux–Rauzy language satisfying $(Rabc)$, is the word $v(D)$ from Proposition 14 a longest clustering word of $\\Lambda(D)$, or, failing that, a longest clustering word of $\\Lambda(D)$ that is cyclically conjugate to a standard Arnoux–Rauzy word?\n\nProposition 14 shows that $v(D)$ itself belongs to the latter class. The first alternative implies the second, so the Lean target states the common length comparison. For every such $D$ and every clustering factor $w\\in\\Lambda(D)$ with a cyclic rotation that is a standard AR word, does $|w|\\le |v(D)|$ hold?",
+          "title": "Ferenczi–Zamboni Conjecture 1 on longest clustering Arnoux–Rauzy words",
+          "value": "The conjecture tests whether the explicit construction of Proposition 14 gives the maximum possible length, even within the smaller class of clustering factors that are cyclically conjugate to standard words."
+        },
+        "zh": {
+          "statement": "对每个满足 $(Rabc)$ 的三字母 Arnoux–Rauzy 语言，命题 14 给出的 $v(D)$ 是否是 $\\Lambda(D)$ 中的一个最长聚簇词？若第一种说法不成立，那么，在 $\\Lambda(D)$ 中与某个标准 Arnoux–Rauzy 词循环共轭的聚簇词里，$v(D)$ 是否长度最大？\n\n命题 14 已证明 $v(D)$ 属于后一类。第一种说法蕴含第二种，因此 Lean 目标写成两者共同要求的长度比较。对每个这样的 $D$，以及每个聚簇且具有某个循环移位为标准 AR 词的因子 $w\\in\\Lambda(D)$，是否总有 $|w|\\le |v(D)|$？",
+          "title": "Ferenczi–Zamboni 猜想 1：最长的 Arnoux–Rauzy 聚簇词",
+          "value": "该猜想检验命题 14 的显式构造能否达到最大长度，并进一步考察与标准词循环共轭的聚簇因子这一较小类别。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Sébastien Ferenczi",
+          "Luca Q. Zamboni"
+        ],
+        "locator": "arXiv:2305.18986v1, §3.4, Conjecture 1, p. 15. Proposition 14 (p. 14) defines the candidate, and Theorem 10 (p. 10) defines its directive stages.",
+        "path": "README.md",
+        "prior_credit": "Ferenczi and Zamboni construct the qualifying word in Proposition 14 and pose its maximality in Conjecture 1. TrureTuring’s pinned Lean declaration refutes the bound even among clustering factors cyclically conjugate to a standard AR word.",
+        "revision": "acf7342080258813e57750a10e49cdf0edba8af8",
+        "sha256": "9eaff1b1291c35216bbb71ddc925c4885acd7bbb950fd5a0043b1df272b4ec5d"
+      },
+      "state": "preparing",
+      "target_digest": "fcc0721ff6a67f3875806e62655be801565bad41f49e47cb778348729b87b2e4"
+    }
+  }
 }
