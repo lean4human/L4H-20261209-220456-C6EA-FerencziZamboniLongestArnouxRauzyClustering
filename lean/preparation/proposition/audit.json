@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "A directive omitting a letter eventually fails InfOften even when that letter occurs within the initial prefix.",
+      "clause": "recurrent-directives",
+      "conclusion": "The recurrence applies indefinitely and every letter has a first occurrence after each prescribed stage.",
+      "definitions": "The alphabet Fin 3 identifies a, b and c with 0, 1 and 2. A directive reads one of those letters at every index.",
+      "dependencies": "Definition 2 on page 6 requires infinitely many uses of each rule. Filter.Frequently at Filter.atTop expresses unbounded occurrence.",
+      "hypotheses": "Infinite occurrence of each rule is a hypothesis for the fixed language and is separately required of any standard witness directive.",
+      "nonvacuity": "Repeating the three letters in the order a, b, c provides an infinite directive satisfying the condition.",
+      "quantifiers": "The outer proposition ranges over all directives, and InfOften ranges over each letter and arbitrarily large natural indices.",
+      "scope_and_credit": "Ferenczi and Zamboni use a three-letter alphabet in §3. The frozen target uses its three-element numeric representation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At stage zero the rule has yet to be applied. Stage k uses precisely the directive prefix with indices below k.",
+      "clause": "block-recurrence",
+      "conclusion": "Each of the three possible rule letters yields the corresponding A, B and C update in Definition 2.",
+      "definitions": "Nat.rec starts with a singleton in each coordinate. Function.update fixes the chosen coordinate and appends its old block to the right in the other two coordinates.",
+      "dependencies": "The three recurrences on page 6 in Definition 2 are captured by pointwise list append followed by Function.update.",
+      "hypotheses": "The rule at index k reads the stage k blocks and produces stage k plus one. All three updates read the same previous family.",
+      "nonvacuity": "Each initial block is nonempty, and preservation or concatenation of these blocks keeps every stage block nonempty.",
+      "quantifiers": "The recurrence is uniform in the directive, the natural stage and the selected letter of the block family.",
+      "scope_and_credit": "The authors’ right-appending AR construction is used for the blocks in both the source language and the standard-word predicate.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty list qualifies as a factor in Lean. A rotation of it stays empty, which cannot equal any of the nonempty standard blocks.",
+      "clause": "language-factors",
+      "conclusion": "Membership in arLang is exactly the factor requirement on the competing word in the registered comparison.",
+      "definitions": "Lean List infix notation <:+: identifies a contiguous factor, and arLang takes the union of these factors over all blocks.",
+      "dependencies": "Section 1 defines a factor by consecutive letters and Definition 2 generates the language from the block families.",
+      "hypotheses": "The factor is drawn from the language of the directive quantified in the target. Its standard conjugate has its own directive.",
+      "nonvacuity": "All initial singleton blocks occur in the language, as do the blocks themselves at every later stage.",
+      "quantifiers": "There exist a natural stage and one of its three blocks containing the word. The target then ranges over every factor so obtained.",
+      "scope_and_credit": "The fixed-language condition is imposed on the competitor as in Conjecture 1 and is independent of its standard conjugate witness.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The departure index cannot be zero since d 0 is a. Multiple initial a rules are permitted.",
+      "clause": "first-rules",
+      "conclusion": "The equations and earlier-index condition make k precisely the first stage of b and rule out any preceding c.",
+      "definitions": "In Fin 3, the equations d 0 = 0 and d k = 1 encode the specified first rule and the identified first departure from a.",
+      "dependencies": "The definition of (Rabc) on page 7 is used directly. With recurrence it ensures that the first c is later than the first b.",
+      "hypotheses": "Rabc is imposed on the fixed directive together with the independent infinite-occurrence condition.",
+      "nonvacuity": "The directive with periodic tail abc starting at stage zero has first departure at stage one.",
+      "quantifiers": "The statement fixes the rule at stage zero and asserts an index k for the first non-a rule, with a universal test on earlier indices.",
+      "scope_and_credit": "This is the normalization in Ferenczi and Zamboni’s conjecture. The standard witness directive may use another rule order.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The index μᵧ minus one exists because μᵧ lies strictly after the first c. With a, b and c already present, an unequal earlier rule precedes the final run.",
+      "clause": "candidate-stages",
+      "conclusion": "The definitions implement λ₂, μₐ, μᵦ and μᵧ from Theorem 10 and the initial stage μ of the run immediately preceding μᵧ in Proposition 14.",
+      "definitions": "firstAt takes the least eligible index, and the later of mua and mub is muy. The last unequal predecessor gives the first index of the final run.",
+      "dependencies": "Theorem 10 on page 10 fixes the first-occurrence stages. Proposition 14 on page 14 defines μ using the string of x or c rules before μᵧ.",
+      "hypotheses": "Infinite occurrence gives existence for each firstAt lookup. The a and b indices are distinct because a single position carries exactly one letter.",
+      "nonvacuity": "For the pinned counterexample directive the fixed evidence gives the tuple of stages 2, 3, 5 and 4 for λ₂, μₐ, μᵦ and μ.",
+      "quantifiers": "The first c and both first subsequent a and b stages are determined for each admissible directive. A bounded greatest index determines the preceding run.",
+      "scope_and_credit": "Only the stages used to evaluate Proposition 14 enter the Lean target. The general upper bound of Theorem 10 is separate.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The three-element block list makes the empty getD fallbacks unreachable here. Even a one-rule preceding run gives two copies of S.",
+      "clause": "candidate-concatenation",
+      "conclusion": "The resulting candidate is S repeated μᵧ minus μ plus one times, followed by one copy of M, with both blocks from stage μᵧ.",
+      "definitions": "S is the shortest block and M is the middle-length block. Flattening a list of copies of S and then appending M is the displayed word product.",
+      "dependencies": "The strict length order is from Lemma 5 on page 7, and the displayed concatenation is the word of Proposition 14 on page 14.",
+      "hypotheses": "The candidate stage is later than the first b, so Lemma 5 makes the length ordering strict and each named block unique.",
+      "nonvacuity": "The selected blocks are nonempty and the repetition count is positive. The pinned example evaluates this candidate to length 40.",
+      "quantifiers": "For every admissible directive the three blocks at stage μᵧ are sorted and the two specified order statistics are used.",
+      "scope_and_credit": "Proposition 14 belongs to the paper and supplies the candidate’s membership, primitivity, perfect clustering and standard conjugacy.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero letter counts give empty blocks. Repeated rotation rows are valid for nonprimitive words, and every nonempty rotation has a last letter.",
+      "clause": "clustering-bwt",
+      "conclusion": "Reading the last column yields exactly the three permuted constant-letter blocks of Definition 1 in the stated order.",
+      "definitions": "The input rank map o defines ascending lexicographic order and its inverse enumerates letters in that order. The right side repeats each permuted letter according to its count.",
+      "dependencies": "Definition 1 on pages 2–3 supplies the ordered rotation and block formula. Page 3 explicitly allows repeated rows for nonprimitive words.",
+      "hypotheses": "The rotation array includes one row for every position. Equal rows are retained, and a chosen permutation must differ from the identity on the alphabet.",
+      "nonvacuity": "A singleton word clusters since a permutation can fix its letter and exchange the other two, whose counts are zero.",
+      "quantifiers": "The predicate existentially quantifies a total order and a nonidentity permutation for each tested word.",
+      "scope_and_credit": "The competitor uses the general clustering definition. Perfect clustering is a property of the candidate in Proposition 14.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Rotation by zero is allowed and other indices reduce cyclically for nonempty words. A power is eligible only when a conjugate is itself a stage block.",
+      "clause": "standard-cyclic-conjugacy",
+      "conclusion": "The compound predicate holds exactly when some cyclic rotation is a standard AR word in the sense of Definition 2.",
+      "definitions": "List.rotate realizes cyclic conjugacy, and IsStandardAR requires equality with an entire stage block of the witness directive.",
+      "dependencies": "Definition 1 defines cyclic conjugacy, Definition 2 defines standard words, and Proposition 14 constructs its standard conjugate using another language.",
+      "hypotheses": "The unrotated competitor satisfies membership in the given language and clustering. The witness directive separately satisfies infinite occurrence.",
+      "nonvacuity": "A stage-zero singleton is already standard. The pinned witness uses rotation by seven and a second infinitely recurrent directive.",
+      "quantifiers": "There exist a rotation index, an infinitely recurrent directive, a stage and one of its three block coordinates.",
+      "scope_and_credit": "The standard-conjugacy restriction is the one in the fallback alternative of Ferenczi and Zamboni’s Conjecture 1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal lengths are allowed and uniqueness is unasserted. The comparison includes any qualifying word under the stated three-letter definitions.",
+      "clause": "maximality-bound",
+      "conclusion": "Each competitor’s length is at most the candidate’s length. A strict violation in the smaller class refutes both maximality alternatives.",
+      "definitions": "The length comparison counts letters in the competitor and in propLongWord, the explicit Proposition 14 candidate.",
+      "dependencies": "Conjecture 1 supplies the maximality question. Proposition 14 implies that the candidate lies in the smaller class, so the unrestricted alternative implies its bound.",
+      "hypotheses": "Membership, clustering and standard conjugacy are separate hypotheses on the same competing word. Proposition 14 provides candidate eligibility.",
+      "nonvacuity": "Proposition 14 gives an eligible candidate for every valid directive. The pinned 43 versus 40 witness satisfies every antecedent in a concrete instance.",
+      "quantifiers": "For every directive satisfying Rabc and InfOften the proposition quantifies every clustering language factor with a standard cyclic conjugate.",
+      "scope_and_credit": "The conjecture is Ferenczi and Zamboni’s. TrureTuring’s later result proves the negation of the frozen fallback bound for a single concrete witness.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "72f1892c96fd0eb4b5019e15bb2d053c2674251ebebe3d0361c479a234405e9a",
+  "repository": "lean4human/L4H-20261209-220456-C6EA-FerencziZamboniLongestArnouxRauzyClustering",
+  "reviewer_operation": "site-review-0mQ5XGRav-CkegCbIlJM5dsCBGVuAjmcnzD096SuKQ0",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen manuscript records both alternatives of Conjecture 1 and states the standard-conjugacy length bound used in Lean. The separate clauses account for the three-letter recurrent directive, recursive blocks, language membership, (Rabc), the stage indices and candidate word from Proposition 14, BWT clustering, standard cyclic conjugacy and the final universal bound. Proposition 14 supplies eligibility of the candidate in the smaller class, so a longer word in that class falsifies both alternatives.",
+  "source_digest": "9eaff1b1291c35216bbb71ddc925c4885acd7bbb950fd5a0043b1df272b4ec5d",
+  "target_id": "proposition"
+}
