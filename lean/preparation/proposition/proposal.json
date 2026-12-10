@@ -1,0 +1,124 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Use the alphabet $\\{a,b,c\\}$. An Arnoux–Rauzy (AR) directive $D=d_0d_1\\cdots$ uses each letter infinitely often.",
+      "id": "recurrent-directives",
+      "lean_fragment": "def FZLongestClustering.InfOften (d : ℕ → Fin 3) : Prop := ∀ x, ∃ᶠ k in Filter.atTop, d k = x",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At stage $0$ the three blocks are $a,b,c$. At step $k$ the rule $d_k$ leaves its block unchanged and appends that block on the right of each of the other two blocks.",
+      "id": "block-recurrence",
+      "lean_fragment": "private def FZLongestClustering.arStep (r : Fin 3) (f : Fin 3 → List (Fin 3)) : Fin 3 → List (Fin 3) :=\n  Function.update (fun x => f x ++ f r) r (f r)\n\ndef FZLongestClustering.arBlocks (d : ℕ → Fin 3) (k : ℕ) (x : Fin 3) : List (Fin 3) :=\n  Nat.rec (fun x => List.singleton x) (fun j f => FZLongestClustering.arStep (d j) f) k x",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The AR language $\\Lambda(D)$ consists of the contiguous factors of these blocks over all stages.",
+      "id": "language-factors",
+      "lean_fragment": "def FZLongestClustering.arLang (d : ℕ → Fin 3) : Set (List (Fin 3)) :=\n  {w | ∃ k x, w <:+: FZLongestClustering.arBlocks d k x}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The condition $(Rabc)$ means that $d_0=a$ and the first rule other than $a$ is $b$.",
+      "id": "first-rules",
+      "lean_fragment": "def FZLongestClustering.Rabc (d : ℕ → Fin 3) : Prop :=\n  d 0 = 0 ∧ ∃ k, d k ≠ 0 ∧ (∀ j < k, d j = 0) ∧ d k = 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $\\lambda_2$ for the stage of the first $c$, and $\\mu_a,\\mu_b$ for the first stages of $a,b$ strictly after $\\lambda_2$. Label $a,b$ as $x,y$ so that $\\mu_x<\\mu_y$. Let $\\mu$ be the first stage of the maximal run of identical rules ending at $\\mu_y-1$.",
+      "id": "candidate-stages",
+      "lean_fragment": "let lam2 := FZLongestClustering.firstAt d 2 0\n  let mua := FZLongestClustering.firstAt d 0 (lam2 + 1)\n  let mub := FZLongestClustering.firstAt d 1 (lam2 + 1)\n  let muy := if mua < mub then mub else mua\n  let mu := Nat.findGreatest (fun j => d (j - 1) ≠ d (muy - 1)) muy",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $S_{\\mu_y}$ and $M_{\\mu_y}$ be the shortest and middle-length blocks at stage $\\mu_y$. Proposition 14 gives the word\n$$\nv(D)=S_{\\mu_y}^{\\,\\mu_y-\\mu+1}M_{\\mu_y},\n$$\nwhere the exponent denotes repeated concatenation.",
+      "id": "candidate-concatenation",
+      "lean_fragment": "let sb := FZLongestClustering.sortedStageBlocks d muy\n  let S := sb.getD 0 []\n  let M := sb.getD 1 []\n  (List.replicate (muy - mu + 1) S).flatten ++ M",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For an order $u_1<u_2<u_3$ on the alphabet, form the Burrows–Wheeler transform $B_{<}(w)$ by sorting all cyclic rotations of $w$ lexicographically, with multiplicity, and reading their last letters. If $n_t$ counts occurrences of $t$ in $w$, then $w$ is clustering if for some order and some nonidentity permutation $\\pi$ of the alphabet,\n$$\nB_{<}(w)=(\\pi(u_1))^{n_{\\pi(u_1)}}(\\pi(u_2))^{n_{\\pi(u_2)}}(\\pi(u_3))^{n_{\\pi(u_3)}}.\n$$",
+      "id": "clustering-bwt",
+      "lean_fragment": "def FZLongestClustering.bwt (o : Equiv.Perm (Fin 3)) (w : List (Fin 3)) : List (Fin 3) :=\n  let rs := (List.range w.length).map (fun i => w.rotate i)\n  let sr := List.insertionSort (fun a b => (!(List.lex b a (fun x y => decide (o x < o y)))) = true) rs\n  sr.filterMap List.getLast?\n\ndef FZLongestClustering.IsClustering (w : List (Fin 3)) : Prop :=\n  ∃ o π : Equiv.Perm (Fin 3), π ≠ 1 ∧\n    FZLongestClustering.bwt o w = (List.ofFn o.symm).flatMap (fun l => List.replicate (w.count (π l)) (π l))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A standard AR word is a stage block for some AR directive, which may differ from $D$.",
+      "id": "standard-cyclic-conjugacy",
+      "lean_fragment": "def FZLongestClustering.IsStandardAR (w : List (Fin 3)) : Prop :=\n  ∃ d, FZLongestClustering.InfOften d ∧ ∃ k x, w = FZLongestClustering.arBlocks d k x\n\ndef FZLongestClustering.ConjugateToStandard (w : List (Fin 3)) : Prop :=\n  ∃ r, FZLongestClustering.IsStandardAR (w.rotate r)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every three-letter Arnoux–Rauzy language satisfying $(Rabc)$, is the word $v(D)$ from Proposition 14 a longest clustering word of $\\Lambda(D)$, or, failing that, a longest clustering word of $\\Lambda(D)$ that is cyclically conjugate to a standard Arnoux–Rauzy word?\n\nProposition 14 shows that $v(D)$ itself belongs to the latter class. The first alternative implies the second, so the Lean target states the common length comparison. For every such $D$ and every clustering factor $w\\in\\Lambda(D)$ with a cyclic rotation that is a standard AR word, does $|w|\\le |v(D)|$ hold?",
+      "id": "maximality-bound",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ d, FZLongestClustering.Rabc d → FZLongestClustering.InfOften d → ∀ w ∈ FZLongestClustering.arLang d, FZLongestClustering.IsClustering w →\n    FZLongestClustering.ConjugateToStandard w → w.length ≤ (FZLongestClustering.propLongWord d).length",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-acf7342080258813e57750a10e49cdf0edba8af8",
+  "reading": {
+    "en": {
+      "contribution": "The Lean proposition makes the length comparison explicit for every admissible directive and every clustering factor having a standard cyclic conjugate. Proposition 14 puts its candidate in that class, so a strictly longer factor in the class refutes both alternatives.",
+      "credit": "Sébastien Ferenczi and Luca Q. Zamboni construct the candidate in Proposition 14 and pose Conjecture 1 in arXiv:2305.18986v1. The later TrureTuring declaration supplies the refutation.",
+      "motivation": "A fixed three-letter Arnoux–Rauzy language has only finitely many clustering factors. The conjecture asks whether Proposition 14 gives a word of maximum length, first among all clustering factors and then among the factors that have a standard cyclic conjugate.",
+      "statement": "For every three-letter Arnoux–Rauzy language satisfying $(Rabc)$, is the word $v(D)$ from Proposition 14 a longest clustering word of $\\Lambda(D)$, or, failing that, a longest clustering word of $\\Lambda(D)$ that is cyclically conjugate to a standard Arnoux–Rauzy word?\n\nProposition 14 shows that $v(D)$ itself belongs to the latter class. The first alternative implies the second, so the Lean target states the common length comparison. For every such $D$ and every clustering factor $w\\in\\Lambda(D)$ with a cyclic rotation that is a standard AR word, does $|w|\\le |v(D)|$ hold?",
+      "title": "Ferenczi–Zamboni Conjecture 1 on longest clustering Arnoux–Rauzy words"
+    },
+    "zh": {
+      "contribution": "Lean 命题对每个合格指令词及其中每个具有标准循环共轭的聚簇因子明确给出长度比较。命题 14 已保证候选词属于这一类，因此该类中的一个更长因子即可同时否证两种最长性断言。",
+      "credit": "Sébastien Ferenczi 与 Luca Q. Zamboni 在 arXiv:2305.18986v1 的命题 14 构造候选词，并在猜想 1 提出最长性断言。后续 TrureTuring 的固定 Lean 声明给出否证。",
+      "motivation": "固定的三字母 Arnoux–Rauzy 语言只有有限多个聚簇因子。原猜想先问命题 14 的候选词能否在所有聚簇因子中达到最大长度，随后问它能否在具有标准循环共轭的聚簇因子中达到最大长度。",
+      "statement": "对每个满足 $(Rabc)$ 的三字母 Arnoux–Rauzy 语言，命题 14 给出的 $v(D)$ 是否是 $\\Lambda(D)$ 中的一个最长聚簇词？若第一种说法不成立，那么，在 $\\Lambda(D)$ 中与某个标准 Arnoux–Rauzy 词循环共轭的聚簇词里，$v(D)$ 是否长度最大？\n\n命题 14 已证明 $v(D)$ 属于后一类。第一种说法蕴含第二种，因此 Lean 目标写成两者共同要求的长度比较。对每个这样的 $D$，以及每个聚簇且具有某个循环移位为标准 AR 词的因子 $w\\in\\Lambda(D)$，是否总有 $|w|\\le |v(D)|$？",
+      "title": "Ferenczi–Zamboni 猜想 1：最长的 Arnoux–Rauzy 聚簇词"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-220456-C6EA-FerencziZamboniLongestArnouxRauzyClustering",
+  "review_scope": {
+    "boundary_cases": "Stage zero consists of singleton blocks. The candidate stages exist by infinite occurrence and have distinct block lengths by Lemma 5. Rotation multiplicity and zero letter counts are allowed, weak inequality admits ties, and the empty factor cannot have a standard cyclic conjugate.",
+    "correspondence": {
+      "conclusion": "The length of every such competitor is at most the length of the Proposition 14 word. Proposition 14 provides the candidate eligibility used in interpreting the bound as maximality.",
+      "correspondence": "Fin 3 identifies the alphabet with 0, 1 and 2. The recursive block update, factor relation, order ranks, cyclic rotations and repeated concatenation match the frozen manuscript and the paper.",
+      "definitions": "Definition 1 gives cyclic conjugacy and BWT clustering. Definition 2 gives the recurrent three-rule directive, its blocks, factors and standard words. Lemma 5, Theorem 10 and Proposition 14 determine the candidate.",
+      "hypotheses": "The language is generated by a three-letter directive obeying (Rabc) and using every rule infinitely often. The competitor is a factor in that language, clusters for some order and nonidentity permutation, and has a standard cyclic conjugate.",
+      "reviewer": "site-review-0mQ5XGRav-CkegCbIlJM5dsCBGVuAjmcnzD096SuKQ0",
+      "scope": "The recorded bound is the standard-conjugacy alternative. Since the candidate belongs to that class, the unrestricted bound implies this bound, and a violation of this bound settles both alternatives.",
+      "source_statement": "ArXiv:2305.18986v1, §3.4, p. 15, Conjecture 1 asks whether the Proposition 14 word is longest in the given language, with a fallback to the class conjugate to standard AR words."
+    },
+    "dependencies": "The interpretation uses Definition 1 and its extension to powers, Definition 2, (Rabc), Lemma 5, Theorem 10 and Proposition 14. The frozen target imports Mathlib.Tactic. The subsequent disproof cites the separate pinned TrureTuring statement.",
+    "domains": "Directives are functions from natural stages to Fin 3 and words are finite lists over Fin 3. Orders and clustering permutations range independently over bijections of the three letters.",
+    "nonvacuity": "The periodic directive (abc) repeated indefinitely satisfies both directive hypotheses. Proposition 14 supplies an eligible competitor in each admissible language, and a singleton stage block is also a standard clustering factor.",
+    "preparer": "site-publication-acf7342080258813e57750a10e49cdf0edba8af8",
+    "reviewer": "site-review-0mQ5XGRav-CkegCbIlJM5dsCBGVuAjmcnzD096SuKQ0",
+    "source_sha256": "9eaff1b1291c35216bbb71ddc925c4885acd7bbb950fd5a0043b1df272b4ec5d",
+    "target_digest": "fcc0721ff6a67f3875806e62655be801565bad41f49e47cb778348729b87b2e4"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Sébastien Ferenczi",
+      "Luca Q. Zamboni"
+    ],
+    "locator": "arXiv:2305.18986v1, §3.4, Conjecture 1, p. 15. Proposition 14 (p. 14) defines the candidate, and Theorem 10 (p. 10) defines its directive stages.",
+    "path": "README.md",
+    "prior_credit": "Ferenczi and Zamboni construct the qualifying word in Proposition 14 and pose its maximality in Conjecture 1. TrureTuring’s pinned Lean declaration refutes the bound even among clustering factors cyclically conjugate to a standard AR word.",
+    "revision": "acf7342080258813e57750a10e49cdf0edba8af8",
+    "sha256": "9eaff1b1291c35216bbb71ddc925c4885acd7bbb950fd5a0043b1df272b4ec5d"
+  },
+  "source_digest": "9eaff1b1291c35216bbb71ddc925c4885acd7bbb950fd5a0043b1df272b4ec5d",
+  "sources": {
+    "README.md": {
+      "sha256": "9eaff1b1291c35216bbb71ddc925c4885acd7bbb950fd5a0043b1df272b4ec5d"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Tactic\n\n/-!\nThe definitions and proposition are adapted from TrureTuring at\n0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5,\nD5/S1/Words/ArnouxRauzyLongestClusteringRefutation.lean, lines 28–77.\nFerenczi–Zamboni, arXiv:2305.18986v1, Proposition 14 and Conjecture 1.\n-/\n\nprivate def FZLongestClustering.arStep (r : Fin 3) (f : Fin 3 → List (Fin 3)) : Fin 3 → List (Fin 3) :=\n  Function.update (fun x => f x ++ f r) r (f r)\n\ndef FZLongestClustering.arBlocks (d : ℕ → Fin 3) (k : ℕ) (x : Fin 3) : List (Fin 3) :=\n  Nat.rec (fun x => List.singleton x) (fun j f => FZLongestClustering.arStep (d j) f) k x\n\nprivate noncomputable def FZLongestClustering.firstAt (d : ℕ → Fin 3) (x : Fin 3) (start : ℕ) : ℕ := by\n  classical\n  exact if h : ∃ k, start ≤ k ∧ d k = x then Nat.find h else 0\n\ndef FZLongestClustering.InfOften (d : ℕ → Fin 3) : Prop := ∀ x, ∃ᶠ k in Filter.atTop, d k = x\n\ndef FZLongestClustering.Rabc (d : ℕ → Fin 3) : Prop :=\n  d 0 = 0 ∧ ∃ k, d k ≠ 0 ∧ (∀ j < k, d j = 0) ∧ d k = 1\n\ndef FZLongestClustering.arLang (d : ℕ → Fin 3) : Set (List (Fin 3)) :=\n  {w | ∃ k x, w <:+: FZLongestClustering.arBlocks d k x}\n\ndef FZLongestClustering.IsStandardAR (w : List (Fin 3)) : Prop :=\n  ∃ d, FZLongestClustering.InfOften d ∧ ∃ k x, w = FZLongestClustering.arBlocks d k x\n\ndef FZLongestClustering.ConjugateToStandard (w : List (Fin 3)) : Prop :=\n  ∃ r, FZLongestClustering.IsStandardAR (w.rotate r)\n\ndef FZLongestClustering.bwt (o : Equiv.Perm (Fin 3)) (w : List (Fin 3)) : List (Fin 3) :=\n  let rs := (List.range w.length).map (fun i => w.rotate i)\n  let sr := List.insertionSort (fun a b => (!(List.lex b a (fun x y => decide (o x < o y)))) = true) rs\n  sr.filterMap List.getLast?\n\ndef FZLongestClustering.IsClustering (w : List (Fin 3)) : Prop :=\n  ∃ o π : Equiv.Perm (Fin 3), π ≠ 1 ∧\n    FZLongestClustering.bwt o w = (List.ofFn o.symm).flatMap (fun l => List.replicate (w.count (π l)) (π l))\n\nprivate def FZLongestClustering.sortedStageBlocks (d : ℕ → Fin 3) (k : ℕ) : List (List (Fin 3)) :=\n  (List.ofFn (FZLongestClustering.arBlocks d k)).insertionSort (fun u v => u.length ≤ v.length)\n\nnoncomputable def FZLongestClustering.propLongWord (d : ℕ → Fin 3) : List (Fin 3) :=\n  let lam2 := FZLongestClustering.firstAt d 2 0\n  let mua := FZLongestClustering.firstAt d 0 (lam2 + 1)\n  let mub := FZLongestClustering.firstAt d 1 (lam2 + 1)\n  let muy := if mua < mub then mub else mua\n  let mu := Nat.findGreatest (fun j => d (j - 1) ≠ d (muy - 1)) muy\n  let sb := FZLongestClustering.sortedStageBlocks d muy\n  let S := sb.getD 0 []\n  let M := sb.getD 1 []\n  (List.replicate (muy - mu + 1) S).flatten ++ M\n\n/-- The longest-word bound among clustering factors cyclically conjugate to a standard AR word. -/\ndef wishpool_target_prop : Prop :=\n  ∀ d, FZLongestClustering.Rabc d → FZLongestClustering.InfOften d → ∀ w ∈ FZLongestClustering.arLang d, FZLongestClustering.IsClustering w →\n    FZLongestClustering.ConjugateToStandard w → w.length ≤ (FZLongestClustering.propLongWord d).length\n",
+    "state": "preparing",
+    "target_digest": "fcc0721ff6a67f3875806e62655be801565bad41f49e47cb778348729b87b2e4"
+  },
+  "target_id": "proposition"
+}
